@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinematic Bird Login - Perfect Orientation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Segoe UI', sans-serif;
+            background: radial-gradient(circle at center, #1b112c 0%, #05020a 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .stage {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* --- THE FLYING BIRD (Flies Right to Left naturally) --- */
+        .bird-container {
+            position: absolute;
+            top: 20%;
+            right: -120px; 
+            width: 90px;
+            height: 90px;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: flyAcrossScreen 5s linear forwards;
+        }
+
+        .bird {
+            width: 75px;
+            height: 45px;
+        }
+
+        .wing {
+            animation: flap 0.18s infinite alternate ease-in-out;
+            transform-origin: 30px 20px; /* Adjusted for left-facing wing */
+        }
+
+        /* --- THE PURPLE BAG --- */
+        .bag {
+            position: absolute;
+            width: 80px;
+            height: 60px;
+            background: #7b2cbf;
+            border-radius: 14px 14px 5px 5px;
+            box-shadow: 0 0 25px rgba(123, 44, 191, 0.7);
+            z-index: 4;
+        }
+        
+        .bag::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 24px;
+            width: 32px;
+            height: 12px;
+            border: 4px solid #7b2cbf;
+            border-bottom: none;
+            border-radius: 8px 8px 0 0;
+        }
+
+        /* Attached State */
+        .bag.attached {
+            top: 42px;
+            left: 25px;
+        }
+
+        /* Dropped State */
+        .bag.dropped {
+            position: absolute;
+            left: 50% !important;
+            transform: translateX(-50%);
+            animation: gravityFall 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        /* --- CINEMATIC HOLOGRAPHIC LOGIN BOX --- */
+        .login-box {
+            position: absolute;
+            bottom: 22%; 
+            left: 50%;
+            transform: translate(-50%, 30px) scale(0);
+            width: 340px;
+            background: rgba(15, 10, 25, 0.9);
+            border: 1px solid rgba(0, 240, 255, 0.5);
+            border-radius: 24px;
+            padding: 35px 24px;
+            color: #fff;
+            backdrop-filter: blur(15px);
+            z-index: 10;
+            opacity: 0;
+            box-shadow: 0 0 40px rgba(0, 240, 255, 0.4);
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .login-box.show-form {
+            transform: translate(-50%, 0) scale(1);
+            opacity: 1;
+        }
+
+        .login-box h2 {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 28px;
+            color: #00f0ff;
+            text-shadow: 0 0 15px rgba(0, 240, 255, 0.6);
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #ff007f;
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.4);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(45deg, #00f0ff, #ff007f);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 25px rgba(255, 0, 127, 0.3);
+        }
+
+        /* --- STABLE KEYFRAMES --- */
+        @keyframes flyAcrossScreen {
+            0% { right: -120px; }
+            100% { right: 120vw; } 
+        }
+
+        @keyframes flap {
+            0% { transform: scaleY(1); }
+            100% { transform: scaleY(-0.4); }
+        }
+
+        @keyframes gravityFall {
+            0% { top: 20%; }
+            85% { top: 86%; }
+            92% { top: 88%; transform: translate(-50%, 0) scaleY(0.75) scaleX(1.1); } 
+            100% { top: 87%; transform: translate(-50%, 0) scale(1); } 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stage" id="mainStage">
+
+        <div class="bird-container" id="birdDiv">
+            <svg class="bird" viewBox="0 0 100 60">
+                <polygon points="12,24 20,21 20,27" fill="#ffdf00" />
+                <path d="M80,30 Q65,15 50,30 Q35,45 20,30 Q50,35 80,30" fill="#00f0ff" />
+                <circle cx="24" cy="22" r="3" fill="#fff" />
+                <path class="wing" d="M45,24 Q35,0 40,-15 Q25,0 32,24" fill="#00a896" />
+            </svg>
+            
+            <div class="bag attached" id="travelBag"></div>
+        </div>
+
+        <div class="login-box" id="loginForm">
+            <h2>Hello Kajol</h2>
+            <form onsubmit="event.preventDefault(); alert('Access Authorized!');">
+                <div class="input-group">
+                    <input type="text" placeholder="Access ID" required>
+                </div>
+                <div class="input-group">
+                    <input type="password" placeholder="Security Key" required>
+                </div>
+                <button type="submit" class="login-btn">Launch Session</button>
+            </form>
+        </div>
+
+    </div>
+
+    <script>
+        const stage = document.getElementById('mainStage');
+        const travelBag = document.getElementById('travelBag');
+        const loginForm = document.getElementById('loginForm');
+
+        // Timeline Action
+        setTimeout(() => {
+            stage.appendChild(travelBag);
+            travelBag.classList.remove('attached');
+            travelBag.classList.add('dropped'); 
+        }, 2200);
+
+        setTimeout(() => {
+            loginForm.classList.add('show-form');
+        }, 3100);
+    </script>
+</body>
+</html>
